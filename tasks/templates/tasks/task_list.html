@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head> 
+    <title> Task Manager </title>
+</head>
+
+<body> 
+    <h1> My Tasks </h1>
+    <form method="POST">
+        {% csrf_token %}
+        <input type="text" name="title" placeholder="Enter Task">
+        <button type="submit">Add</button>
+    </form>
+    
+    <div style="text-align: right;">
+        <a href="{% url 'logout' %}">Logout</a>
+    </div>
+
+    {% for date, tasks in grouped_tasks.items %}
+        <h3>📅 {{ date }}</h3>
+        <ul>
+            {% for task in tasks %}
+                <li>
+                    <form action="{% url 'toggle_task' task.id %}" method="POST" style="display:inline;">
+                        {% csrf_token %}
+                        <input type="checkbox" onChange="this.form.submit()" 
+                               {% if task.completed %}checked{% endif %}>
+                    </form>
+
+                    {% if task.completed %}
+                        <strike>{{ task.title }}</strike>
+                    {% else %}
+                        {{ task.title }}
+                        <small>( {{ task.created_at|date:"H:i" }} )</small>
+                    {% endif %}
+
+                    <a href="{% url 'delete_task' task.id %}" 
+                        onclick="return confirm('Are you sure you want to delete this task?')">❌</a>
+                    <a href="{% url 'edit_task' task.id %}">✏️</a>
+                </li>
+            {% endfor %}
+        </ul>
+
+    {% comment %} {% for date, tasks in grouped_tasks.items %}
+        <h3>📅 {{ date }}</h3>
+        <ul>
+            {% for task in tasks %}
+                <li>
+                    <form action="{% url 'toggle_task' task.id %}" method="POST" style="display:inline;">
+                        {% csrf_token %}
+                        <input type="checkbox" onChange="this.form.submit()"
+                            {% if task.complete %}checked{% endif %}>
+                    </form>
+
+                    <span class="{% if task.complete %}completed{% endif %}">
+                        {{ task.title }}
+                    </span>
+
+                    <a href="{% url 'delete_task' task.id %}" 
+                    onclick="return confirm('Delete this task?')">❌</a>
+                </li>
+            {% endfor %}
+        </ul> {% endcomment %}
+    {% endfor %}
+</body>
+</html>
